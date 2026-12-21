@@ -2,20 +2,22 @@ import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, ContextTypes
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-
-JOIN_LINK = "https://t.me/CashPeak_bot?start=DEV73853295"
+TOKEN = os.environ["BOT_TOKEN"]
+BASE_URL = os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     message = (
         "🎁 Welcome to CASHPEAK Official Rewards!\n\n"
-        "Hello! Welcome to CashPeak ❤️\n\n"
-        "✨ Click the button below to continue.\n\n"
-        "👇 Join Now!"
+        "Hello! Your account is ready. ❤️\n\n"
+        "🎁 Thank you for joining CashPeak!\n\n"
+        "👇 Click below to continue."
     )
 
     keyboard = [[
-        InlineKeyboardButton("JOIN NOW ✨", url=JOIN_LINK)
+        InlineKeyboardButton(
+            "JOIN NOW ✨",
+            url="https://t.me/CashPeak_bot?start=DEV73853295"
+        )
     ]]
 
     await update.message.reply_text(
@@ -24,13 +26,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 def main():
-    if not BOT_TOKEN:
-        raise ValueError("BOT_TOKEN is missing!")
-
-    app = Application.builder().token(BOT_TOKEN).build()
+    app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
-    app.run_polling()
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=int(os.environ.get("PORT", "10000")),
+        url_path=TOKEN,
+        webhook_url=f"{BASE_URL}/{TOKEN}",
+        drop_pending_updates=True
+    )
 
 if __name__ == "__main__":
     main()
-  
+    
